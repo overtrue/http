@@ -44,3 +44,6 @@ jobs:
         run: find src tests -name '*.php' -print0 | xargs -0 -n 1 php -l
       - name: Audit all dependencies
         run: composer audit
+      - name: Check code style
+        if: matrix.php == '8.4' && matrix.dependencies == 'highest'
+        run: composer check-style

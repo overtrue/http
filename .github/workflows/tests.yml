@@ -15,15 +15,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - php: '7.2'
-            guzzle_major: '6'
-          - php: '7.4'
-            guzzle_major: '7'
-          - php: '8.0'
-            guzzle_major: '7'
-          - php: '8.3'
-            guzzle_major: '7'
+        # prefer-lowest resolves Guzzle 6.x, which Composer 2.11+ refuses to install
+        # under advisory policy; highest still exercises the patched 7.x floor.
+        php: ['7.2', '7.4', '8.0', '8.3']
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -35,26 +29,16 @@ jobs:
       - name: Validate Composer manifest
         run: composer validate
       - name: Install dependencies
-        shell: bash
-        run: |
-          if [ "${{ matrix.guzzle_major }}" = '6' ]; then
-            # Guzzle 6 remains valid for this line but triggers unrelated Packagist
-            # advisories; allow install so we can smoke-test PHP 7 + Guzzle 6.
-            composer config policy.advisories.block false
-          fi
-          composer update --prefer-dist --no-interaction --no-scripts
-          if [ "${{ matrix.guzzle_major }}" = '6' ]; then
-            composer update 'guzzlehttp/guzzle:^6.3' --with-all-dependencies --no-interaction --no-scripts
-          fi
-      - name: Check platform and production dependency security
+        run: composer update --prefer-dist --no-interaction --no-scripts
+      - name: Check platform, Guzzle version, and audits
         run: |
           composer check-platform-reqs
-          composer show guzzlehttp/guzzle
-          if [ "${{ matrix.guzzle_major }}" = '7' ]; then
-            composer audit --no-dev
-          fi
+          GUZZLE_VERSION="$(composer show guzzlehttp/guzzle --format=json | php -r 'echo json_decode(stream_get_contents(STDIN), true)["versions"][0];')"
+          echo "Resolved guzzlehttp/guzzle ${GUZZLE_VERSION}"
+          php -r "exit(version_compare('${GUZZLE_VERSION}', '7.19.1', '>=') && version_compare('${GUZZLE_VERSION}', '8.0.0', '<') ? 0 : 1);"
+          composer audit --no-dev
+          composer audit
       - name: Verify Guzzle 7 constraint blocks GHSA-jxpx-53gf-mvvw
-        if: matrix.guzzle_major == '7'
         run: |
           if composer why-not guzzlehttp/guzzle 7.19.0 >/dev/null 2>&1; then
             echo 'Expected composer to block guzzlehttp/guzzle 7.19.0'
@@ -66,4 +50,4 @@ jobs:
       - name: Lint PHP sources
         run: ./vendor/bin/phplint ./src
       - name: PHP syntax
-        run: find src -name '*.php' -print0 | xargs -0 -n 1 php -l
+        run: find src tests -name '*.php' -print0 | xargs -0 -n 1 php -l

@@ -3,8 +3,8 @@
     "description": "A simple http client wrapper.",
     "type": "library",
     "require": {
-        "php": ">=7.0",
-        "guzzlehttp/guzzle": "^6.3 || ^7.19.1",
+        "php": ">=7.2.5",
+        "guzzlehttp/guzzle": "^7.19.1",
         "ext-curl": "*",
         "ext-json": "*",
         "ext-simplexml": "*",

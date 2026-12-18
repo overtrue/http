@@ -15,8 +15,6 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # prefer-lowest resolves Guzzle 6.x, which Composer 2.11+ refuses to install
-        # under advisory policy; highest still exercises the patched 7.x floor.
         php: ['7.2', '7.4', '8.0', '8.3']
     steps:
       - uses: actions/checkout@v4

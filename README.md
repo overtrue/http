@@ -16,6 +16,13 @@
 
 [![Sponsor me](https://github.com/overtrue/overtrue/blob/master/sponsor-me.svg?raw=true)](https://github.com/sponsors/overtrue)
 
+## Requirements
+
+- PHP **>= 7.2.5** (2.x)
+- [guzzlehttp/guzzle](https://github.com/guzzle/guzzle) **^7.19.1**
+
+The **1.2.x** tag line supports PHP 7.0+ with Guzzle 6 or 7; upgrade to **2.0.0** for security-patched Guzzle 7 only.
+
 ## Installing
 
 ```shell

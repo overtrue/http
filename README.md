@@ -18,10 +18,10 @@
 
 ## Requirements
 
-- PHP **>= 7.2.5** (2.x)
+- PHP **>= 8.5** (`2.x` / **2.0.0** onward)
 - [guzzlehttp/guzzle](https://github.com/guzzle/guzzle) **^7.19.1**
 
-The **1.2.x** tag line supports PHP 7.0+ with Guzzle 6 or 7; upgrade to **2.0.0** for security-patched Guzzle 7 only.
+**1.2.x** (branch `1.x`, tag **1.2.3**) is the last line with PHP 7.0+ and Guzzle 6; upgrade to **2.0.0** on branch `2.x` for PHP **>= 8.5** and patched Guzzle 7 only.
 
 ## Installing
 

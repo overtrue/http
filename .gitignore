@@ -7,3 +7,5 @@ composer.lock
 .php_cs.cache
 index.php
 .phplint-cache
+.phpunit.cache
+.phpunit.result.cache

@@ -2,12 +2,14 @@
 
 ## Supported runtime
 
-Releases on the `1.x` branch ending at **1.2.3** remain the last line with **Guzzle 6** and **PHP >= 7.0**. The **`2.x`** line (starting with **2.0.0** on branch `1.x`) requires:
+The **`1.x`** branch (tag **1.2.3**) is the last release line supporting **PHP >= 7.0** and **Guzzle 6** (`^6.3 || ^7.0`).
 
-- **PHP** `>=7.2.5`
+The **`2.x`** branch (starting with **2.0.0**) requires:
+
+- **PHP** `>=8.5`
 - **guzzlehttp/guzzle** `^7.19.1`
 
-If you still depend on Guzzle 6 or PHP 7.0/7.1, upgrade to **overtrue/http 2.0.0** with PHP **>= 7.2.5** and a patched Guzzle 7 release.
+Upgrade to **overtrue/http 2.0.0** with PHP **>= 8.5** if you need a security-patched Guzzle 7-only stack.
 
 ## GHSA-jxpx-53gf-mvvw
 

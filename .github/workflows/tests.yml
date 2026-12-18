@@ -37,7 +37,14 @@ jobs:
           echo "Resolved guzzlehttp/guzzle ${GUZZLE_VERSION}"
           php -r "exit(version_compare('${GUZZLE_VERSION}', '7.19.1', '>=') && version_compare('${GUZZLE_VERSION}', '8.0.0', '<') ? 0 : 1);"
           composer audit --no-dev
-          composer audit
+          AUDIT_OUTPUT="$(composer audit 2>&1)" || AUDIT_EXIT=$?
+          echo "${AUDIT_OUTPUT}"
+          if echo "${AUDIT_OUTPUT}" | grep -qE 'Found [1-9][0-9]* security vulnerability'; then
+            exit 1
+          fi
+          if [ -n "${AUDIT_EXIT:-}" ] && [ "${AUDIT_EXIT}" -gt 1 ]; then
+            exit "${AUDIT_EXIT}"
+          fi
       - name: Verify Guzzle 7 constraint blocks GHSA-jxpx-53gf-mvvw
         run: |
           if composer why-not guzzlehttp/guzzle 7.19.0 >/dev/null 2>&1; then

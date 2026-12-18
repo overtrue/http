@@ -1,15 +1,15 @@
 <?php
 
-return PhpCsFixer\Config::create()
+return (new PhpCsFixer\Config())
     ->setRules([
         '@PSR2' => true,
         'binary_operator_spaces' => true,
         'blank_line_after_opening_tag' => true,
-        'compact_nullable_typehint' => true,
+        'compact_nullable_type_declaration' => true,
         'declare_equal_normalize' => true,
         'lowercase_cast' => true,
         'lowercase_static_reference' => true,
-        'new_with_braces' => true,
+        'new_with_parentheses' => true,
         'no_unused_imports' => true,
         'no_blank_lines_after_class_opening' => true,
         'no_leading_import_slash' => true,
@@ -29,7 +29,7 @@ return PhpCsFixer\Config::create()
         ],
         'return_type_declaration' => true,
         'short_scalar_cast' => true,
-        'single_blank_line_before_namespace' => true,
+        'blank_lines_before_namespace' => ['min_line_breaks' => 2, 'max_line_breaks' => 2],
         'single_trait_insert_per_statement' => true,
         'ternary_operator_spaces' => true,
         'unary_operator_spaces' => true,

@@ -53,5 +53,8 @@ jobs:
         run: composer test -- --fail-on-empty-test-suite
       - name: Lint PHP sources
         run: ./vendor/bin/phplint ./src
+      - name: Check code style
+        if: matrix.php == '8.5' && matrix.dependencies == 'highest'
+        run: composer check-style
       - name: PHP syntax
         run: find src tests -name '*.php' -print0 | xargs -0 -n 1 php -l

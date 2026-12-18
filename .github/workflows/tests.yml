@@ -1,0 +1,64 @@
+name: Tests
+
+on:
+  push:
+    branches: [1.x]
+  pull_request:
+    branches: [1.x]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '7.2'
+            guzzle_major: '6'
+          - php: '7.4'
+            guzzle_major: '7'
+          - php: '8.0'
+            guzzle_major: '7'
+          - php: '8.3'
+            guzzle_major: '7'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, json, simplexml, libxml, mbstring, dom, xml
+          tools: composer:v2
+          coverage: none
+      - name: Validate Composer manifest
+        run: composer validate
+      - name: Install dependencies
+        shell: bash
+        run: |
+          composer update --prefer-dist --no-interaction --no-scripts
+          if [ "${{ matrix.guzzle_major }}" = '6' ]; then
+            composer update 'guzzlehttp/guzzle:^6.3' --with-all-dependencies --no-interaction --no-scripts
+          fi
+      - name: Check platform and production dependency security
+        run: |
+          composer check-platform-reqs
+          composer show guzzlehttp/guzzle
+          if [ "${{ matrix.guzzle_major }}" = '7' ]; then
+            composer audit --no-dev
+          fi
+      - name: Verify Guzzle 7 constraint blocks GHSA-jxpx-53gf-mvvw
+        if: matrix.guzzle_major == '7'
+        run: |
+          if composer why-not guzzlehttp/guzzle 7.19.0 >/dev/null 2>&1; then
+            echo 'Expected composer to block guzzlehttp/guzzle 7.19.0'
+            exit 1
+          fi
+          composer why-not guzzlehttp/guzzle 7.19.1 >/dev/null
+      - name: Test
+        run: composer test
+      - name: Lint PHP sources
+        run: ./vendor/bin/phplint ./src
+      - name: PHP syntax
+        run: find src -name '*.php' -print0 | xargs -0 -n 1 php -l

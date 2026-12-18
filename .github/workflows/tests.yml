@@ -41,9 +41,10 @@ jobs:
             # Guzzle 6 remains valid for this line but triggers unrelated Packagist
             # advisories; allow install so we can smoke-test PHP 7 + Guzzle 6.
             composer config policy.advisories.block false
-            composer update 'guzzlehttp/guzzle:^6.3' --prefer-dist --no-interaction --no-scripts
-          else
-            composer update --prefer-dist --no-interaction --no-scripts
+          fi
+          composer update --prefer-dist --no-interaction --no-scripts
+          if [ "${{ matrix.guzzle_major }}" = '6' ]; then
+            composer update 'guzzlehttp/guzzle:^6.3' --with-all-dependencies --no-interaction --no-scripts
           fi
       - name: Check platform and production dependency security
         run: |

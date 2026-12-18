@@ -16,6 +16,13 @@
 
 [![Sponsor me](https://github.com/overtrue/overtrue/blob/master/sponsor-me.svg?raw=true)](https://github.com/sponsors/overtrue)
 
+## Requirements
+
+- PHP **>= 8.5** (`2.x` / **2.0.0** onward)
+- [guzzlehttp/guzzle](https://github.com/guzzle/guzzle) **^7.19.1**
+
+**1.2.x** (branch `1.x`, tag **1.2.3**) is the last line with PHP 7.0+ and Guzzle 6; upgrade to **2.0.0** on branch `2.x` for PHP **>= 8.5** and patched Guzzle 7 only.
+
 ## Installing
 
 ```shell

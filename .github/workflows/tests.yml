@@ -15,7 +15,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.5']
+        php: ['8.5', '8.6']
+        dependencies: [lowest, highest]
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -27,22 +28,20 @@ jobs:
       - name: Validate Composer manifest
         run: composer validate
       - name: Install dependencies
-        run: composer update --prefer-dist --no-interaction --no-scripts
+        run: |
+          if [ "${{ matrix.dependencies }}" = lowest ]; then
+            composer update --prefer-lowest --prefer-stable --prefer-dist --no-interaction --no-scripts
+          else
+            composer update --prefer-stable --prefer-dist --no-interaction --no-scripts
+          fi
       - name: Check platform, Guzzle version, and audits
         run: |
           composer check-platform-reqs
           GUZZLE_VERSION="$(composer show guzzlehttp/guzzle --format=json | php -r 'echo json_decode(stream_get_contents(STDIN), true)["versions"][0];')"
           echo "Resolved guzzlehttp/guzzle ${GUZZLE_VERSION}"
           php -r "exit(version_compare('${GUZZLE_VERSION}', '7.19.1', '>=') && version_compare('${GUZZLE_VERSION}', '8.0.0', '<') ? 0 : 1);"
-          composer audit --no-dev
-          AUDIT_OUTPUT="$(composer audit 2>&1)" || AUDIT_EXIT=$?
-          echo "${AUDIT_OUTPUT}"
-          if echo "${AUDIT_OUTPUT}" | grep -qE 'Found [1-9][0-9]* security vulnerability'; then
-            exit 1
-          fi
-          if [ -n "${AUDIT_EXIT:-}" ] && [ "${AUDIT_EXIT}" -gt 1 ]; then
-            exit "${AUDIT_EXIT}"
-          fi
+          composer audit --locked --no-dev
+          composer audit --locked
       - name: Verify Guzzle 7 constraint blocks GHSA-jxpx-53gf-mvvw
         run: |
           if composer why-not guzzlehttp/guzzle 7.19.0 >/dev/null 2>&1; then
@@ -51,7 +50,7 @@ jobs:
           fi
           composer why-not guzzlehttp/guzzle 7.19.1 >/dev/null
       - name: Test
-        run: composer test
+        run: composer test -- --fail-on-empty-test-suite
       - name: Lint PHP sources
         run: ./vendor/bin/phplint ./src
       - name: PHP syntax

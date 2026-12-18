@@ -420,7 +420,7 @@ class Collection implements ArrayAccess, Countable, IteratorAggregate, JsonSeria
      * var_export.
      *
      * @param array properties
-     * 
+     *
      * @return object
      */
     public static function __set_state($array): object

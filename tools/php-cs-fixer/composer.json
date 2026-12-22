@@ -5,6 +5,6 @@
     "license": "MIT",
     "require": {
         "php": ">=8.4",
-        "friendsofphp/php-cs-fixer": "3.95.33"
+        "friendsofphp/php-cs-fixer": "~3.95.33"
     }
 }

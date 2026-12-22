@@ -41,8 +41,8 @@
             "cghooks update"
         ],
         "cghooks": "vendor/bin/cghooks",
-        "check-style": "@php tools/php-cs-fixer/vendor/bin/php-cs-fixer fix --using-cache=no --diff --config=.php_cs --dry-run --ansi",
-        "fix-style": "@php tools/php-cs-fixer/vendor/bin/php-cs-fixer fix --using-cache=no --config=.php_cs --ansi",
+        "check-style": "@php tools/php-cs-fixer/vendor/bin/php-cs-fixer fix --using-cache=no --diff --config=.php-cs-fixer.php --dry-run --ansi",
+        "fix-style": "@php tools/php-cs-fixer/vendor/bin/php-cs-fixer fix --using-cache=no --config=.php-cs-fixer.php --ansi",
         "test": "vendor/bin/phpunit --colors=always"
     },
     "scripts-descriptions": {

@@ -58,15 +58,9 @@ jobs:
         if: ${{ !cancelled() && hashFiles('composer.lock') != '' }}
         run: composer audit --locked
 
-  # Diagnostic only: keep the declared dependency graph and its full matrix above.
-  # Changes to manifests/config below are confined to this disposable CI checkout.
-  isolated-style-probe:
+  style:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        dependencies: [lowest, highest]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -79,42 +73,9 @@ jobs:
           tools: composer:v2
       - name: Install and audit isolated style tool
         run: |
-          tools_dir="$RUNNER_TEMP/http-1x-fixer"
-          mkdir -p "$tools_dir"
-          composer --working-dir="$tools_dir" init --name=maintenance/http-style-probe --no-interaction
-          composer --working-dir="$tools_dir" require friendsofphp/php-cs-fixer:3.95.33 --prefer-dist --no-interaction --no-plugins --no-scripts
-          composer --working-dir="$tools_dir" check-platform-reqs
-          composer --working-dir="$tools_dir" audit --locked
-      - name: Resolve candidate test graph without shared fixer
-        env:
-          DEPENDENCIES: ${{ matrix.dependencies }}
-        run: |
-          composer remove --dev friendsofphp/php-cs-fixer --no-update --no-interaction --no-plugins --no-scripts
-          composer validate --strict
-          if [ "$DEPENDENCIES" = lowest ]; then
-            composer update --prefer-lowest --prefer-stable --prefer-dist --no-interaction --no-plugins --no-scripts
-          else
-            composer update --prefer-stable --prefer-dist --no-interaction --no-plugins --no-scripts
-          fi
-          composer check-platform-reqs
-          composer show phpunit/phpunit
-          composer show guzzlehttp/guzzle
-      - name: Run regression tests in candidate graph
-        run: composer test
-      - name: Audit candidate production graph
-        if: ${{ !cancelled() && hashFiles('composer.lock') != '' }}
-        run: composer audit --locked --no-dev
-      - name: Audit complete candidate test graph
-        if: ${{ !cancelled() && hashFiles('composer.lock') != '' }}
-        run: composer audit --locked
-      - name: Probe existing style rules with isolated fixer
-        if: ${{ !cancelled() }}
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          config = Path('.php_cs').read_text()
-          old = r'PhpCsFixer\Config::create()'
-          assert config.count(old) == 1, 'Unexpected legacy config constructor'
-          Path('.php_cs.probe.php').write_text(config.replace(old, r'(new PhpCsFixer\Config())'))
-          PY
-          "$RUNNER_TEMP/http-1x-fixer/vendor/bin/php-cs-fixer" fix --using-cache=no --diff --config=.php_cs.probe.php --dry-run --ansi
+          composer --working-dir=tools/php-cs-fixer validate --strict
+          composer --working-dir=tools/php-cs-fixer install --prefer-dist --no-interaction --no-plugins --no-scripts
+          composer --working-dir=tools/php-cs-fixer check-platform-reqs
+          composer --working-dir=tools/php-cs-fixer audit --locked
+      - name: Check existing style rules
+        run: composer check-style

@@ -1,0 +1,10 @@
+{
+    "name": "overtrue/http-style-tools",
+    "description": "Isolated code style tooling for the HTTP 1.x development branch",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4",
+        "friendsofphp/php-cs-fixer": "~3.95.33"
+    }
+}

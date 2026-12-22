@@ -1,0 +1,81 @@
+name: PHP 1.x compatibility
+
+on:
+  push:
+    branches: ['1.x', 'maintenance/1x-guzzle-high-advisory']
+  pull_request:
+    branches: ['1.x']
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.0', '7.1', '7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5', '8.6']
+        dependencies: [lowest, highest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@2.41.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, json, simplexml, libxml, dom, mbstring, xml, xmlwriter
+          coverage: none
+          tools: ${{ (matrix.php == '7.0' || matrix.php == '7.1') && 'composer:2.2' || 'composer:v2' }}
+      - name: Validate manifest and PHP syntax
+        run: |
+          composer validate --strict
+          find src tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Resolve project dependencies
+        env:
+          DEPENDENCIES: ${{ matrix.dependencies }}
+        run: |
+          if [ "$DEPENDENCIES" = lowest ]; then
+            composer update --prefer-lowest --prefer-stable --prefer-dist --no-interaction --no-plugins --no-scripts
+          else
+            composer update --prefer-stable --prefer-dist --no-interaction --no-plugins --no-scripts
+          fi
+          composer check-platform-reqs
+      - name: Run regression tests
+        run: composer test
+      - name: Set up modern Composer for lockfile auditing
+        if: ${{ !cancelled() && hashFiles('composer.lock') != '' }}
+        uses: shivammathur/setup-php@2.41.0
+        with:
+          php-version: '8.6'
+          coverage: none
+          tools: composer:v2
+      - name: Audit resolved production dependencies
+        if: ${{ !cancelled() && hashFiles('composer.lock') != '' }}
+        run: composer audit --locked --no-dev
+      - name: Audit all resolved dependencies
+        if: ${{ !cancelled() && hashFiles('composer.lock') != '' }}
+        run: composer audit --locked
+
+  style:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@2.41.0
+        with:
+          php-version: '8.4'
+          extensions: curl, json, simplexml, libxml, dom, mbstring, xml, xmlwriter
+          coverage: none
+          tools: composer:v2
+      - name: Install and audit isolated style tool
+        run: |
+          composer --working-dir=tools/php-cs-fixer validate --strict
+          composer --working-dir=tools/php-cs-fixer install --prefer-dist --no-interaction --no-plugins --no-scripts
+          composer --working-dir=tools/php-cs-fixer check-platform-reqs
+          composer --working-dir=tools/php-cs-fixer audit --locked
+      - name: Check existing style rules
+        run: composer check-style

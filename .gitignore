@@ -7,3 +7,5 @@ composer.lock
 .php_cs.cache
 index.php
 .phplint-cache
+
+/tools/php-cs-fixer/vendor/

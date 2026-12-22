@@ -22,6 +22,26 @@
 $ composer require overtrue/http -vvv
 ```
 
+## Development
+
+The library's runtime requirements are unchanged. Install its development dependencies
+and run the test suite with `composer install` and `composer test`.
+
+The style tool uses a separate dependency graph to avoid conflicting with the
+legacy PHPUnit versions. On a PHP 8.4 development runtime, install it once:
+
+```shell
+composer --working-dir=tools/php-cs-fixer install
+composer --working-dir=tools/php-cs-fixer audit --locked
+composer check-style
+# To apply fixes:
+composer fix-style
+```
+
+Run the style commands with the modern PHP runtime, independently of the PHP
+version used to test the library. The existing Composer Git hook scripts are
+unchanged; install the isolated tool before invoking a style check.
+
 ## Usage
 
 ```php
